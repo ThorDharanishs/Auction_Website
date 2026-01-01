@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cricket Auction - Team Balance Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: #1e3a8a;
+            padding: 15px;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .container {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 15px;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .content {
+            flex: 1;
+            display: flex;
+            gap: 15px;
+            overflow: hidden;
+        }
+
+        .teams-section {
+            flex: 2;
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            overflow-y: auto;
+        }
+
+        .teams-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .teams-table th {
+            background: #1e3a8a;
+            color: white;
+            padding: 10px;
+            text-align: left;
+            font-weight: bold;
+        }
+
+        .teams-table td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .teams-table tr:hover {
+            background: #f0f0f0;
+        }
+
+        .team-name {
+            font-weight: bold;
+            color: #1e3a8a;
+        }
+
+        .budget {
+            color: #059669;
+            font-weight: bold;
+        }
+
+        .spent {
+            color: #dc2626;
+            font-weight: bold;
+        }
+
+        .remaining {
+            color: #0891b2;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .remaining.critical {
+            color: #ff6b6b;
+        }
+
+        .form-section {
+            flex: 1;
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            overflow-y: auto;
+        }
+
+        .form-section h3 {
+            color: #1e3a8a;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .team-selector {
+            margin-bottom: 15px;
+        }
+
+        .team-selector label {
+            display: block;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .team-selector select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #1e3a8a;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #1e3a8a;
+            box-shadow: 0 0 4px rgba(30, 58, 138, 0.3);
+        }
+
+        .add-btn {
+            width: 100%;
+            background: #059669;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1em;
+            transition: background 0.2s ease;
+        }
+
+        .add-btn:hover {
+            background: #047857;
+        }
+
+        .reset-btn {
+            width: 100%;
+            background: #dc2626;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .reset-btn:hover {
+            background: #b91c1c;
+        }
+
+        .players-list {
+            margin-top: 15px;
+        }
+
+        .players-list h4 {
+            color: #1e3a8a;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+        }
+
+        .player-item {
+            background: #f0f0f0;
+            padding: 8px;
+            margin-bottom: 8px;
+            border-radius: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9em;
+        }
+
+        .player-name {
+            font-weight: bold;
+        }
+
+        .player-price {
+            color: #dc2626;
+            margin: 0 10px;
+        }
+
+        .remove-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 0.8em;
+        }
+
+        .remove-btn:hover {
+            background: #dc2626;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #1e3a8a;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #0f172a;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 CRICKET AUCTION</h1>
+            <p>Team Balance - 100 Cr per Team</p>
+        </div>
+
+        <div class="content">
+            <div class="teams-section">
+                <table class="teams-table">
+                    <thead>
+                        <tr>
+                            <th>Team Name</th>
+                            <th>Budget</th>
+                            <th>Spent</th>
+                            <th>Remaining</th>
+                        </tr>
+                    </thead>
+                    <tbody id="teamsTable">
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="form-section">
+                <h3>Add Player</h3>
+                
+                <div class="team-selector">
+                    <label>Select Team:</label>
+                    <select id="teamSelect" onchange="updatePlayersList()">
+                        <option value="">-- Choose Team --</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Player Name:</label>
+                    <input type="text" id="playerName" placeholder="Enter player name">
+                </div>
+
+                <div class="form-group">
+                    <label>Price (Cr):</label>
+                    <input type="number" id="playerPrice" placeholder="Enter price" min="0.1" step="0.1">
+                </div>
+
+                <button class="add-btn" onclick="addPlayer()">Add Player</button>
+                <button class="reset-btn" onclick="resetAuction()">Reset All</button>
+
+                <div class="players-list" id="playersList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize teams with 100 crores each
+        const teams = [
+            { name: 'Team Alpha', budget: 100, spent: 0, players: [] },
+            { name: 'Team Beta', budget: 100, spent: 0, players: [] },
+            { name: 'Team Gamma', budget: 100, spent: 0, players: [] },
+            { name: 'Team Delta', budget: 100, spent: 0, players: [] },
+            { name: 'Team Epsilon', budget: 100, spent: 0, players: [] },
+            { name: 'Team Zeta', budget: 100, spent: 0, players: [] },
+            { name: 'Team Eta', budget: 100, spent: 0, players: [] },
+            { name: 'Team Theta', budget: 100, spent: 0, players: [] },
+            { name: 'Team Iota', budget: 100, spent: 0, players: [] },
+            { name: 'Team Kappa', budget: 100, spent: 0, players: [] }
+        ];
+
+        function renderTable() {
+            const tbody = document.getElementById('teamsTable');
+            tbody.innerHTML = '';
+
+            teams.forEach((team, index) => {
+                const remaining = team.budget - team.spent;
+                const criticalClass = remaining < 10 ? 'critical' : '';
+
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="team-name">${team.name}</td>
+                    <td class="budget">${team.budget} Cr</td>
+                    <td class="spent">${team.spent.toFixed(2)} Cr</td>
+                    <td class="remaining ${criticalClass}">${remaining.toFixed(2)} Cr</td>
+                `;
+                tbody.appendChild(row);
+            });
+
+            populateTeamSelect();
+        }
+
+        function populateTeamSelect() {
+            const select = document.getElementById('teamSelect');
+            const currentValue = select.value;
+            
+            const options = select.querySelectorAll('option');
+            const firstOption = options[0];
+            
+            select.innerHTML = '<option value="">-- Choose Team --</option>';
+            
+            teams.forEach((team, index) => {
+                const option = document.createElement('option');
+                option.value = index;
+                option.textContent = team.name;
+                select.appendChild(option);
+            });
+            
+            if (currentValue) {
+                select.value = currentValue;
+            }
+        }
+
+        function updatePlayersList() {
+            const teamIndex = document.getElementById('teamSelect').value;
+            const playersList = document.getElementById('playersList');
+
+            if (!teamIndex) {
+                playersList.innerHTML = '';
+                return;
+            }
+
+            const team = teams[teamIndex];
+            const remaining = team.budget - team.spent;
+
+            let html = `
+                <h4>${team.name} - Players (${team.players.length})</h4>
+                <div style="background: #e0e7ff; padding: 8px; border-radius: 4px; margin-bottom: 10px; font-weight: bold; color: #1e3a8a;">
+                    Remaining: ${remaining.toFixed(2)} Cr
+                </div>
+            `;
+
+            if (team.players.length > 0) {
+                html += team.players.map((player, index) => `
+                    <div class="player-item">
+                        <span class="player-name">${player.name}</span>
+                        <span class="player-price">${player.price} Cr</span>
+                        <button class="remove-btn" onclick="removePlayer(${teamIndex}, ${index})">Remove</button>
+                    </div>
+                `).join('');
+            } else {
+                html += '<div style="text-align: center; color: #999; padding: 10px;">No players added</div>';
+            }
+
+            playersList.innerHTML = html;
+        }
+
+        function addPlayer() {
+            const teamIndex = document.getElementById('teamSelect').value;
+            const playerName = document.getElementById('playerName').value.trim();
+            const playerPrice = parseFloat(document.getElementById('playerPrice').value);
+
+            if (!teamIndex) {
+                alert('Please select a team');
+                return;
+            }
+
+            if (!playerName) {
+                alert('Please enter player name');
+                document.getElementById('playerName').focus();
+                return;
+            }
+
+            if (!playerPrice || playerPrice <= 0) {
+                alert('Please enter valid price');
+                document.getElementById('playerPrice').focus();
+                return;
+            }
+
+            const team = teams[teamIndex];
+            const remaining = team.budget - team.spent;
+
+            if (playerPrice > remaining) {
+                alert(`Insufficient balance!\nRemaining: ${remaining.toFixed(2)} Cr`);
+                return;
+            }
+
+            team.players.push({
+                name: playerName,
+                price: playerPrice
+            });
+
+            team.spent += playerPrice;
+
+            document.getElementById('playerName').value = '';
+            document.getElementById('playerPrice').value = '';
+            document.getElementById('playerName').focus();
+
+            renderTable();
+            updatePlayersList();
+        }
+
+        function removePlayer(teamIndex, playerIndex) {
+            const team = teams[teamIndex];
+            const player = team.players[playerIndex];
+            
+            if (confirm(`Remove ${player.name} (${player.price} Cr)?`)) {
+                team.spent -= player.price;
+                team.players.splice(playerIndex, 1);
+                renderTable();
+                updatePlayersList();
+            }
+        }
+
+        function resetAuction() {
+            if (confirm('Reset entire auction? All data will be cleared.')) {
+                teams.forEach(team => {
+                    team.spent = 0;
+                    team.players = [];
+                });
+                document.getElementById('teamSelect').value = '';
+                document.getElementById('playerName').value = '';
+                document.getElementById('playerPrice').value = '';
+                document.getElementById('playersList').innerHTML = '';
+                renderTable();
+            }
+        }
+
+        // Allow Enter key to add player
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('playerName').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') addPlayer();
+            });
+            document.getElementById('playerPrice').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') addPlayer();
+            });
+            
+            renderTable();
+        });
+    </script>
+</body>
+</html>
